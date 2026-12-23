@@ -1,0 +1,28 @@
+# Local virtualenv: Windows binaries, useless (and huge) in a Linux image
+.venv/
+venv/
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+# Tests, API collections and evidence are not needed at runtime
+tests/
+postman/
+evidence/
+# Local SQLite data: the container creates its own from db/schema.sql + db/seed.sql
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+# Temporary files and test logs
+**/*.tmp
+**/*.log
+**/*~
+# Secrets and VCS
+.env
+.env.*
+.git/
+.gitignore
+.gitattributes

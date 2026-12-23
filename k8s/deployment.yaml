@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shipping-service
+  labels: {app: shipping}
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: shipping}
+  template:
+    metadata:
+      labels: {app: shipping}
+    spec:
+      containers:
+        - name: shipping
+          image: imaneibnchakroune9/shipping-service:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8086
+              name: http
+          env:
+            - name: ORDERS_URL
+              value: http://orders:8084
+            # Pika defaults match the lab broker. No credentials in Git.
+            - name: RABBITMQ_URL
+              value: amqp://rabbitmq:5672/%2F
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: kafka:9092
+            - name: KAFKA_TOPIC
+              value: ecommerce-events
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 3

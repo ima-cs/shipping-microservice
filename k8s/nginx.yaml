@@ -1,0 +1,57 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shipping-nginx
+  labels:
+    app: shipping-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shipping-nginx
+  template:
+    metadata:
+      annotations:
+        shipping/config-hash: 'CONFIG_SHA256'
+      labels:
+        app: shipping-nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine          # official NGINX image
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 64Mi
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/nginx.conf   # replaces the default configuration
+              subPath: nginx.conf
+              readOnly: true
+      volumes:
+        - name: conf
+          configMap:
+            name: shipping-nginx-conf
+---
+# Q6c: NodePort, so the load balancer can be tested from the host machine
+# (http://localhost:30086). Inside the cluster it is also reachable as shipping-nginx:80.
+apiVersion: v1
+kind: Service
+metadata:
+  name: shipping-nginx
+  labels:
+    app: shipping-nginx
+spec:
+  type: NodePort
+  selector:
+    app: shipping-nginx
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30086
