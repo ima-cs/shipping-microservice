@@ -9,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 
 from database import get_db
 from events import publish_event
+from outbox import enqueue
 
 ORDERS_URL = os.environ.get("ORDERS_URL", "http://127.0.0.1:8084")
 TIMEOUT = 5.0  # seconds
@@ -192,15 +193,18 @@ def _save_shipment(order_id: str, address: dict):
         row = conn.execute(
             "SELECT * FROM shipments WHERE order_id = ?", (order_id,)
         ).fetchone()
-        conn.commit()
         shipment = _row_to_dict(row)
+        if cursor.rowcount and os.getenv("DATABASE_URL"):
+            enqueue(conn, "ShipmentCreated", shipment, None)
+        conn.commit()
     finally:
         conn.close()
 
     if cursor.rowcount == 0:
         return shipment, False
 
-    publish_event(
+    if not os.getenv("DATABASE_URL"):
+        publish_event(
         event_type="ShipmentCreated",
         source="shipping",
         order_id=order_id,
@@ -297,6 +301,9 @@ async def update_shipment_status(shipment_id: str, new_status: str):
                WHERE id = ? AND status = ?""",
             (new_status, now, shipment_id, current_status),
         )
+        if cur.rowcount and os.getenv("DATABASE_URL"):
+            snapshot = dict(shipment, status=new_status, updatedAt=now)
+            enqueue(conn, "ShipmentStatusChanged", snapshot, current_status)
         conn.commit()
     finally:
         conn.close()
@@ -316,7 +323,8 @@ async def update_shipment_status(shipment_id: str, new_status: str):
     shipment["updatedAt"] = now
 
     # Publish only after the SQLite update succeeds
-    publish_event(
+    if not os.getenv("DATABASE_URL"):
+        publish_event(
         event_type="ShipmentStatusChanged",
         source="shipping",
         order_id=shipment["orderId"],

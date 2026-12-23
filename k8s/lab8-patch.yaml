@@ -1,0 +1,14 @@
+# Apply as a strategic merge patch after building and publishing your own LAB 8 image.
+# kubectl patch deployment shipping-service --type strategic --patch-file k8s/lab8-patch.yaml
+spec:
+  template:
+    spec:
+      containers:
+        - name: shipping
+          image: REPLACE_WITH_LAB8_IMAGE
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: shipping-database
+                  key: database-url

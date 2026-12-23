@@ -26,3 +26,8 @@ evidence/
 .git/
 .gitignore
 .gitattributes
+
+.tools/
+subject.txt
+readmodel/
+

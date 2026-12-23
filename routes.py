@@ -1,5 +1,10 @@
 import logging
 import sqlite3
+try:
+    import psycopg
+    DATABASE_ERRORS = (sqlite3.OperationalError, psycopg.OperationalError)
+except ImportError:
+    DATABASE_ERRORS = (sqlite3.OperationalError,)
 
 from fastapi import APIRouter, Response
 from fastapi.responses import JSONResponse
@@ -45,7 +50,7 @@ async def create_shipment(body: ShipmentCreate, response: Response):
 
     try:
         shipment, error, created = await shipping_service.create_shipment(body.orderId.strip(), address_dict)
-    except sqlite3.OperationalError:
+    except DATABASE_ERRORS:
         logging.getLogger("uvicorn.error").exception("SQLite unavailable while creating shipment")
         return JSONResponse(status_code=503, content={"message": "Shipping database is unavailable"})
 

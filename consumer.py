@@ -1,6 +1,7 @@
 """Consume the Payments queue defined in docs/LAB4_CONTRACTS.md §2."""
 
 import asyncio
+import json
 import logging
 import os
 from threading import Event, Thread
@@ -22,9 +23,19 @@ class ShipmentRetry(Exception):
 
 def handle_delivery(channel, method, properties, body):
     try:
+        raw = json.loads(body)
+        if isinstance(raw, dict) and raw.get("type") == "ShipmentCancelRequested":
+            from saga import compensate
+            if not os.getenv("DATABASE_URL"):
+                raise ShipmentRetry("Compensation requires PostgreSQL")
+            try:
+                compensate(raw)
+            except (ValueError, KeyError, TypeError):
+                channel.basic_nack(delivery_tag=method.delivery_tag, requeue=False); return
+            channel.basic_ack(delivery_tag=method.delivery_tag); return
         request = ShipmentRequested.model_validate_json(body)
-    except ValidationError as exc:
-        logger.warning("Rejected invalid ShipmentRequested (%s validation errors)", exc.error_count())
+    except (ValidationError, json.JSONDecodeError) as exc:
+        logger.warning("Rejected invalid ShipmentRequested (%s validation errors)", exc.error_count() if isinstance(exc, ValidationError) else 1)
         channel.basic_nack(delivery_tag=method.delivery_tag, requeue=False)
         return
 

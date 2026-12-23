@@ -10,3 +10,9 @@ __pycache__/
 *.log
 *.tmp
 .coverage
+
+.tools/
+subject.txt
+
+readmodel/
+
