@@ -11,10 +11,15 @@ from routes import router
 from events import close_producer
 from consumer import ShippingConsumer
 from database import initialize_database
+from security import load_public_key
+from orders_client import client_options
+from shipping_service import ORDERS_URL
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    app.state.jwt_public_key = load_public_key()
+    client_options(ORDERS_URL)
     await asyncio.to_thread(initialize_database)
     consumer = ShippingConsumer()
     consumer.start()
@@ -27,7 +32,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Shipping Service",
-    version="2.0.0",
+    version="3.0.0",
     lifespan=lifespan,
 )
 
@@ -54,6 +59,19 @@ app.include_router(router)
 @app.get("/health")
 def health():
     return {"status": "UP"}
+
+
+@app.get("/ready")
+def ready():
+    from contextlib import closing
+    from database import get_db
+
+    try:
+        with closing(get_db()) as connection:
+            connection.execute("SELECT 1").fetchone()
+        return {"status": "READY"}
+    except Exception:
+        return JSONResponse(status_code=503, content={"status": "NOT_READY"})
 
 
 # Error handlers

@@ -28,6 +28,11 @@ evidence/
 .gitattributes
 
 .tools/
+secrets/
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
 lab8-evidence/
 docs/
 *.pdf

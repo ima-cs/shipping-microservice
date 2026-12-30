@@ -10,8 +10,9 @@ from starlette.concurrency import run_in_threadpool
 from database import get_db
 from events import publish_event
 from outbox import enqueue
+from orders_client import client_options
 
-ORDERS_URL = os.environ.get("ORDERS_URL", "http://127.0.0.1:8084")
+ORDERS_URL = os.environ.get("ORDERS_URL", "http://127.0.0.1:9084")
 TIMEOUT = 5.0  # seconds
 
 # Valid status transitions (current -> allowed next)
@@ -28,7 +29,7 @@ ORDER_STATUS_FOR_SHIPMENT = {"SHIPPED", "DELIVERED"}
 async def _set_order_status(order_id: str, status: str):
     """PATCH the order status in Orders. Returns None on success, or (status_code, body) on failure."""
     try:
-        async with httpx.AsyncClient(timeout=TIMEOUT) as client:
+        async with httpx.AsyncClient(timeout=TIMEOUT, **client_options(ORDERS_URL)) as client:
             resp = await client.patch(
                 f"{ORDERS_URL}/api/orders/{order_id}/status",
                 json={"status": status},
@@ -114,7 +115,7 @@ def get_shipment_by_id(shipment_id: str):
 async def _fetch_order(order_id: str):
     """GET the order from Orders service. Returns (order, None) or (None, error_tuple)."""
     try:
-        async with httpx.AsyncClient(timeout=TIMEOUT) as client:
+        async with httpx.AsyncClient(timeout=TIMEOUT, **client_options(ORDERS_URL)) as client:
             resp = await client.get(
                 f"{ORDERS_URL}/api/orders/{order_id}"
             )
