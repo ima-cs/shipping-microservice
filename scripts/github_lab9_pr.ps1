@@ -11,10 +11,9 @@ foreach ($line in $credentialLines) {
 if (-not $credentials['password']) { throw 'No GitHub credential found; never send a token in chat' }
 $headers = @{Authorization=('Bearer ' + $credentials['password']); Accept='application/vnd.github+json'; 'X-GitHub-Api-Version'='2022-11-28'}
 $endpoint = 'https://api.github.com/repos/ima-cs/shipping-microservice'
-$existing = @(Invoke-RestMethod -Uri ($endpoint + '/pulls?state=open&head=ima-cs:feat/lab9-shipping&base=main') -Headers $headers)
-if ($existing.Count -gt 0) {
-    $pull = $existing[0]
-} else {
+$existing = Invoke-RestMethod -Uri ($endpoint + '/pulls?state=open&head=ima-cs:feat/lab9-shipping&base=main') -Headers $headers
+$pull = $existing | Select-Object -First 1
+if (-not $pull) {
     $description = Get-Content -Raw -LiteralPath (Join-Path $root 'docs/lab9-pr.md')
     $body = @{title='Shipping LAB 9: HPA, JWT authorization and Orders mTLS'; head='feat/lab9-shipping'; base='main'; body=$description} | ConvertTo-Json
     $pull = Invoke-RestMethod -Method Post -Uri ($endpoint + '/pulls') -Headers $headers -ContentType 'application/json' -Body ([Text.Encoding]::UTF8.GetBytes($body))
