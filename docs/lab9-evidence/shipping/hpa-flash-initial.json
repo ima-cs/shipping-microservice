@@ -1,0 +1,497 @@
+{
+  "scenario": "flash",
+  "rps": 27.0,
+  "samples": [
+    {
+      "time": "2026-12-30T21:33:42.739651+00:00",
+      "phase": "warmup-three-replicas",
+      "desired": 3,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-khhlm": 393.6,
+        "shipping-service-65c9f65f79-sbchn": 392.12,
+        "shipping-service-65c9f65f79-z5qrg": 9.67
+      },
+      "averagePercent": 132.6
+    },
+    {
+      "time": "2026-12-30T21:33:59.268363+00:00",
+      "phase": "warmup-three-replicas",
+      "desired": 3,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-khhlm": 35.28,
+        "shipping-service-65c9f65f79-sbchn": 37.23,
+        "shipping-service-65c9f65f79-z5qrg": 9.3
+      },
+      "averagePercent": 13.6
+    },
+    {
+      "time": "2026-12-30T21:34:15.715907+00:00",
+      "phase": "warmup-three-replicas",
+      "desired": 3,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-khhlm": 191.07,
+        "shipping-service-65c9f65f79-sbchn": 192.31,
+        "shipping-service-65c9f65f79-z5qrg": 183.45
+      },
+      "averagePercent": 94.5
+    },
+    {
+      "time": "2026-12-30T21:34:32.228853+00:00",
+      "phase": "warmup-three-replicas",
+      "desired": 3,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-khhlm": 173.2,
+        "shipping-service-65c9f65f79-sbchn": 196.18,
+        "shipping-service-65c9f65f79-z5qrg": 198.03
+      },
+      "averagePercent": 94.6
+    },
+    {
+      "time": "2026-12-30T21:34:48.935135+00:00",
+      "phase": "warmup-three-replicas",
+      "desired": 3,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-khhlm": 173.2,
+        "shipping-service-65c9f65f79-sbchn": 194.71,
+        "shipping-service-65c9f65f79-z5qrg": 207.89
+      },
+      "averagePercent": 96.0
+    },
+    {
+      "time": "2026-12-30T21:34:58.060335+00:00",
+      "phase": "autoscaling",
+      "desired": 5,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-khhlm": 202.18,
+        "shipping-service-65c9f65f79-sbchn": 195.01,
+        "shipping-service-65c9f65f79-z5qrg": 207.89
+      },
+      "averagePercent": 100.8,
+      "hpa": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA controller was able to update the target scale to 5",
+            "reason": "SucceededRescale",
+            "status": "True",
+            "type": "AbleToScale"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+            "reason": "ValidMetricFound",
+            "status": "True",
+            "type": "ScalingActive"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the desired count is within the acceptable range",
+            "reason": "DesiredWithinRange",
+            "status": "False",
+            "type": "ScalingLimited"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA controller did not scale the workload to zero",
+            "reason": "NotScaledToZero",
+            "status": "False",
+            "type": "ScaledToZero"
+          }
+        ],
+        "currentMetrics": [
+          {
+            "resource": {
+              "current": {
+                "averageUtilization": 101,
+                "averageValue": "202m"
+              },
+              "name": "cpu"
+            },
+            "type": "Resource"
+          }
+        ],
+        "currentReplicas": 3,
+        "desiredReplicas": 5,
+        "lastScaleTime": "2026-12-30T21:34:57Z",
+        "observedGeneration": 1
+      }
+    },
+    {
+      "time": "2026-12-30T21:35:15.010951+00:00",
+      "phase": "autoscaling",
+      "desired": 5,
+      "ready": 5,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-khhlm": 199.69,
+        "shipping-service-65c9f65f79-sbchn": 224.97,
+        "shipping-service-65c9f65f79-z5qrg": 183.23
+      },
+      "averagePercent": 101.3,
+      "hpa": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "recommended size matches current size",
+            "reason": "ReadyForNewScale",
+            "status": "True",
+            "type": "AbleToScale"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+            "reason": "ValidMetricFound",
+            "status": "True",
+            "type": "ScalingActive"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the desired count is within the acceptable range",
+            "reason": "DesiredWithinRange",
+            "status": "False",
+            "type": "ScalingLimited"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA controller did not scale the workload to zero",
+            "reason": "NotScaledToZero",
+            "status": "False",
+            "type": "ScaledToZero"
+          }
+        ],
+        "currentMetrics": [
+          {
+            "resource": {
+              "current": {
+                "averageUtilization": 101,
+                "averageValue": "203m"
+              },
+              "name": "cpu"
+            },
+            "type": "Resource"
+          }
+        ],
+        "currentReplicas": 5,
+        "desiredReplicas": 5,
+        "lastScaleTime": "2026-12-30T21:34:57Z",
+        "observedGeneration": 1
+      }
+    },
+    {
+      "time": "2026-12-30T21:35:31.283613+00:00",
+      "phase": "autoscaling",
+      "desired": 5,
+      "ready": 5,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-2jvf6": 313.28,
+        "shipping-service-65c9f65f79-khhlm": 152.28,
+        "shipping-service-65c9f65f79-m6hj5": 145.39,
+        "shipping-service-65c9f65f79-sbchn": 161.79,
+        "shipping-service-65c9f65f79-z5qrg": 188.15
+      },
+      "averagePercent": 96.1,
+      "hpa": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "recommended size matches current size",
+            "reason": "ReadyForNewScale",
+            "status": "True",
+            "type": "AbleToScale"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+            "reason": "ValidMetricFound",
+            "status": "True",
+            "type": "ScalingActive"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the desired count is within the acceptable range",
+            "reason": "DesiredWithinRange",
+            "status": "False",
+            "type": "ScalingLimited"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA controller did not scale the workload to zero",
+            "reason": "NotScaledToZero",
+            "status": "False",
+            "type": "ScaledToZero"
+          }
+        ],
+        "currentMetrics": [
+          {
+            "resource": {
+              "current": {
+                "averageUtilization": 84,
+                "averageValue": "168m"
+              },
+              "name": "cpu"
+            },
+            "type": "Resource"
+          }
+        ],
+        "currentReplicas": 5,
+        "desiredReplicas": 5,
+        "lastScaleTime": "2026-12-30T21:34:57Z",
+        "observedGeneration": 1
+      }
+    },
+    {
+      "time": "2026-12-30T21:35:48.430906+00:00",
+      "phase": "autoscaling",
+      "desired": 5,
+      "ready": 5,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-2jvf6": 148.43,
+        "shipping-service-65c9f65f79-khhlm": 109.95,
+        "shipping-service-65c9f65f79-m6hj5": 129.0,
+        "shipping-service-65c9f65f79-sbchn": 130.48,
+        "shipping-service-65c9f65f79-z5qrg": 134.74
+      },
+      "averagePercent": 65.3,
+      "hpa": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "recommended size matches current size",
+            "reason": "ReadyForNewScale",
+            "status": "True",
+            "type": "AbleToScale"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+            "reason": "ValidMetricFound",
+            "status": "True",
+            "type": "ScalingActive"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the desired count is within the acceptable range",
+            "reason": "DesiredWithinRange",
+            "status": "False",
+            "type": "ScalingLimited"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA controller did not scale the workload to zero",
+            "reason": "NotScaledToZero",
+            "status": "False",
+            "type": "ScaledToZero"
+          }
+        ],
+        "currentMetrics": [
+          {
+            "resource": {
+              "current": {
+                "averageUtilization": 65,
+                "averageValue": "130m"
+              },
+              "name": "cpu"
+            },
+            "type": "Resource"
+          }
+        ],
+        "currentReplicas": 5,
+        "desiredReplicas": 5,
+        "lastScaleTime": "2026-12-30T21:34:57Z",
+        "observedGeneration": 1
+      }
+    },
+    {
+      "time": "2026-12-30T21:36:04.453403+00:00",
+      "phase": "autoscaling",
+      "desired": 5,
+      "ready": 5,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-2jvf6": 116.59,
+        "shipping-service-65c9f65f79-khhlm": 157.07,
+        "shipping-service-65c9f65f79-m6hj5": 112.35,
+        "shipping-service-65c9f65f79-sbchn": 152.4,
+        "shipping-service-65c9f65f79-z5qrg": 154.38
+      },
+      "averagePercent": 69.3,
+      "hpa": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "recommended size matches current size",
+            "reason": "ReadyForNewScale",
+            "status": "True",
+            "type": "AbleToScale"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+            "reason": "ValidMetricFound",
+            "status": "True",
+            "type": "ScalingActive"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the desired count is within the acceptable range",
+            "reason": "DesiredWithinRange",
+            "status": "False",
+            "type": "ScalingLimited"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA controller did not scale the workload to zero",
+            "reason": "NotScaledToZero",
+            "status": "False",
+            "type": "ScaledToZero"
+          }
+        ],
+        "currentMetrics": [
+          {
+            "resource": {
+              "current": {
+                "averageUtilization": 69,
+                "averageValue": "139m"
+              },
+              "name": "cpu"
+            },
+            "type": "Resource"
+          }
+        ],
+        "currentReplicas": 5,
+        "desiredReplicas": 5,
+        "lastScaleTime": "2026-12-30T21:34:57Z",
+        "observedGeneration": 1
+      }
+    },
+    {
+      "time": "2026-12-30T21:36:30.073932+00:00",
+      "phase": "autoscaling",
+      "desired": 6,
+      "ready": 5,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-2jvf6": 109.66,
+        "shipping-service-65c9f65f79-khhlm": 113.43,
+        "shipping-service-65c9f65f79-m6hj5": 127.71,
+        "shipping-service-65c9f65f79-sbchn": 101.18,
+        "shipping-service-65c9f65f79-z5qrg": 106.5
+      },
+      "averagePercent": 55.8,
+      "hpa": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA controller was able to update the target scale to 6",
+            "reason": "SucceededRescale",
+            "status": "True",
+            "type": "AbleToScale"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+            "reason": "ValidMetricFound",
+            "status": "True",
+            "type": "ScalingActive"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:36:17Z",
+            "message": "the desired replica count is more than the maximum replica count",
+            "reason": "TooManyReplicas",
+            "status": "True",
+            "type": "ScalingLimited"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA controller did not scale the workload to zero",
+            "reason": "NotScaledToZero",
+            "status": "False",
+            "type": "ScaledToZero"
+          }
+        ],
+        "currentMetrics": [
+          {
+            "resource": {
+              "current": {
+                "averageUtilization": 89,
+                "averageValue": "178m"
+              },
+              "name": "cpu"
+            },
+            "type": "Resource"
+          }
+        ],
+        "currentReplicas": 5,
+        "desiredReplicas": 6,
+        "lastScaleTime": "2026-12-30T21:36:17Z",
+        "observedGeneration": 1
+      }
+    },
+    {
+      "time": "2026-12-30T21:36:51.242820+00:00",
+      "phase": "autoscaling",
+      "desired": 6,
+      "ready": 6,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-2jvf6": 160.62,
+        "shipping-service-65c9f65f79-cg699": 363.21,
+        "shipping-service-65c9f65f79-khhlm": 148.74,
+        "shipping-service-65c9f65f79-m6hj5": 152.7,
+        "shipping-service-65c9f65f79-sbchn": 142.46,
+        "shipping-service-65c9f65f79-z5qrg": 97.93
+      },
+      "averagePercent": 88.8,
+      "hpa": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "recommended size matches current size",
+            "reason": "ReadyForNewScale",
+            "status": "True",
+            "type": "AbleToScale"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+            "reason": "ValidMetricFound",
+            "status": "True",
+            "type": "ScalingActive"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:36:32Z",
+            "message": "the desired count is within the acceptable range",
+            "reason": "DesiredWithinRange",
+            "status": "False",
+            "type": "ScalingLimited"
+          },
+          {
+            "lastTransitionTime": "2026-12-30T21:34:57Z",
+            "message": "the HPA controller did not scale the workload to zero",
+            "reason": "NotScaledToZero",
+            "status": "False",
+            "type": "ScaledToZero"
+          }
+        ],
+        "currentMetrics": [
+          {
+            "resource": {
+              "current": {
+                "averageUtilization": 70,
+                "averageValue": "140m"
+              },
+              "name": "cpu"
+            },
+            "type": "Resource"
+          }
+        ],
+        "currentReplicas": 6,
+        "desiredReplicas": 6,
+        "lastScaleTime": "2026-12-30T21:36:17Z",
+        "observedGeneration": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+-r requirements.txt
+pytest>=8,<10
+pyyaml>=6,<7
+reportlab>=4,<6
+pillow>=10
+pypdf>=5
+playwright>=1.50
+pymupdf>=1.25

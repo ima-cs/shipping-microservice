@@ -1,0 +1,10 @@
+LAST SEEN   TYPE      REASON                         OBJECT                                 MESSAGE
+50m         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 5; reason: cpu resource utilization (percentage of request) above target
+49m         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 6; reason: cpu resource utilization (percentage of request) above target
+46m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/shipping-hpa   failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+46m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/shipping-hpa   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+45m         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 1; reason: All metrics below target
+6m31s       Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 5; reason: cpu resource utilization (percentage of request) above target
+3m39s       Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 4; reason: All metrics below target
+3m9s        Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 3; reason: All metrics below target
+83s         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 1; reason: All metrics below target

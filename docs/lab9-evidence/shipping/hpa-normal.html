@@ -1,0 +1,20 @@
+<!doctype html><html lang='fr'><meta charset='utf-8'><title>HPA — normal — mesures réelles</title><style>body{font:20px Arial;padding:32px;background:#f2f5fa;color:#18263d;max-width:1200px;margin:auto}h1{font-size:30px;color:#153d70}p{line-height:1.4}pre{background:white;border:1px solid #bbc9dc;border-radius:8px;padding:20px;white-space:pre-wrap;font:20px Consolas;line-height:1.4}</style><h1>HPA — normal — mesures réelles</h1><p>Imane Ibnchakroune — Shipping LAB 9<br>Visualiseur des transcriptions réelles enregistrées ; aucune reconstitution d'un terminal.</p><pre>UTC                         phase                        Pods  CPU moyen
+Échantillons sélectionnés ; toutes les mesures figurent dans le JSON.
+2026-12-30T19:50:03   warmup-three-replicas         3   3.8 %
+2026-12-30T19:50:51   warmup-three-replicas         3   24.4 %
+2026-12-30T19:51:34   autoscaling                   3   22.3 %
+2026-12-30T19:52:21   autoscaling                   1   18.5 %
+2026-12-30T19:53:08   autoscaling                   1   58.2 %
+2026-12-30T19:53:55   autoscaling                   1   48.6 %
+2026-12-30T19:54:42   autoscaling                   1   54.1 %
+2026-12-30T19:55:19   cooldown                      1   52.8 %
+2026-12-30T19:56:07   cooldown                      1   5.2 %
+2026-12-30T19:56:56   cooldown                      1   5.7 %
+2026-12-30T19:57:12   cooldown                      1   4.6 %
+
+Charge HTTP :
+{&quot;requestedRps&quot;: 6.0, &quot;elapsedSeconds&quot;: 315.0, &quot;statuses&quot;: {&quot;200&quot;: 1890}, &quot;requests&quot;: 1890, &quot;meanLatencyMs&quot;: 35.07}
+
+Événements Kubernetes :
+LAST SEEN   TYPE     REASON              OBJECT                                 MESSAGE
+5m1s        Normal   SuccessfulRescale   horizontalpodautoscaler/shipping-hpa   New size: 1; reason: All metrics below target</pre></html>

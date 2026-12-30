@@ -1,0 +1,1 @@
+{"requestedRps": 6.0, "elapsedSeconds": 315.0, "statuses": {"200": 1890}, "requests": 1890, "meanLatencyMs": 35.07}

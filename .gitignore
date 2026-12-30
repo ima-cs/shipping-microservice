@@ -16,4 +16,10 @@ __pycache__/
 subject.txt
 
 readmodel/
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+LAB9_Shipping_Imane_Ibnchakroune.zip
 

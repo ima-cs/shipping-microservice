@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: shipping
-          image: imaneibnchakroune9/shipping-service:2.0
+          image: imaneibnchakroune9/shipping-service:3.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8086
@@ -25,19 +25,26 @@ spec:
                   name: shipping-database
                   key: database-url
             - name: ORDERS_URL
-              value: http://orders:8084
+              value: https://orders:8444
+            - name: ORDERS_TLS_DIR
+              value: /run/orders-client
+            - name: JWT_PUBLIC_KEY_FILE
+              value: /run/jwt/public.pem
             # Pika defaults match the lab broker. No credentials in Git.
             - name: RABBITMQ_URL
-              value: amqp://rabbitmq:5672/%2F
+              valueFrom:
+                secretKeyRef:
+                  name: shipping-brokers
+                  key: rabbitmq-url
             - name: KAFKA_BOOTSTRAP_SERVERS
               value: kafka:9092
             - name: KAFKA_TOPIC
               value: ecommerce-events
           resources:
-            requests: {cpu: 100m, memory: 128Mi}
+            requests: {cpu: 200m, memory: 128Mi}
             limits: {cpu: 500m, memory: 256Mi}
           readinessProbe:
-            httpGet: {path: /health, port: http}
+            httpGet: {path: /ready, port: http}
             periodSeconds: 5
             timeoutSeconds: 2
           livenessProbe:
@@ -45,3 +52,25 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 10
             timeoutSeconds: 3
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          lifecycle:
+            preStop:
+              exec:
+                command: [python, -c, "import time; time.sleep(5)"]
+          volumeMounts:
+            - name: jwt
+              mountPath: /run/jwt
+              readOnly: true
+            - name: orders-client
+              mountPath: /run/orders-client
+              readOnly: true
+      volumes:
+        - name: jwt
+          secret:
+            secretName: shipping-auth
+        - name: orders-client
+          secret:
+            secretName: shipping-orders-client

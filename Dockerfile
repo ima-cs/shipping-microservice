@@ -14,13 +14,13 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --retries 10 --timeout 60 -r requirements.txt
 
 # Application code (see .dockerignore for what is left out).
-COPY main.py routes.py schemas.py database.py shipping_service.py consumer.py events.py saga.py outbox.py outbox_worker.py migrate_sqlite.py ./
+COPY main.py routes.py schemas.py database.py shipping_service.py consumer.py events.py saga.py outbox.py outbox_worker.py migrate_sqlite.py security.py orders_client.py ./
 COPY db/*.sql ./db/
 
 ARG VCS_REF
 LABEL org.opencontainers.image.source="https://github.com/ima-cs/shipping-microservice" \
       org.opencontainers.image.revision=$VCS_REF \
-      org.opencontainers.image.version="2.0"
+      org.opencontainers.image.version="3.0"
 
 EXPOSE 8086
 

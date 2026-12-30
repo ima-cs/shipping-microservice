@@ -1,0 +1,78 @@
+{
+  "scenario": "calibration",
+  "rps": 60.0,
+  "samples": [
+    {
+      "time": "2026-12-30T19:38:29.522794+00:00",
+      "phase": "warmup-three-replicas",
+      "desired": 3,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-j27l5": 9.11,
+        "shipping-service-65c9f65f79-pdvqm": 7.33,
+        "shipping-service-65c9f65f79-z5qrg": 9.55
+      },
+      "averagePercent": 4.3
+    },
+    {
+      "time": "2026-12-30T19:38:46.154884+00:00",
+      "phase": "warmup-three-replicas",
+      "desired": 3,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-j27l5": 37.55,
+        "shipping-service-65c9f65f79-pdvqm": 122.21,
+        "shipping-service-65c9f65f79-z5qrg": 20.13
+      },
+      "averagePercent": 30.0
+    },
+    {
+      "time": "2026-12-30T19:39:03.933534+00:00",
+      "phase": "warmup-three-replicas",
+      "desired": 3,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-j27l5": 342.58,
+        "shipping-service-65c9f65f79-pdvqm": 396.14,
+        "shipping-service-65c9f65f79-z5qrg": 340.22
+      },
+      "averagePercent": 179.8
+    },
+    {
+      "time": "2026-12-30T19:39:23.696033+00:00",
+      "phase": "warmup-three-replicas",
+      "desired": 3,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-j27l5": 390.64,
+        "shipping-service-65c9f65f79-pdvqm": 359.95,
+        "shipping-service-65c9f65f79-z5qrg": 371.46
+      },
+      "averagePercent": 187.0
+    },
+    {
+      "time": "2026-12-30T19:39:29.028713+00:00",
+      "phase": "autoscaling",
+      "desired": 3,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-j27l5": 416.59,
+        "shipping-service-65c9f65f79-pdvqm": 379.18,
+        "shipping-service-65c9f65f79-z5qrg": 373.09
+      },
+      "averagePercent": 194.8
+    },
+    {
+      "time": "2026-12-30T19:39:45.282310+00:00",
+      "phase": "autoscaling",
+      "desired": 3,
+      "ready": 3,
+      "cpuMillicores": {
+        "shipping-service-65c9f65f79-j27l5": 334.61,
+        "shipping-service-65c9f65f79-pdvqm": 379.18,
+        "shipping-service-65c9f65f79-z5qrg": 370.71
+      },
+      "averagePercent": 180.8
+    }
+  ]
+}

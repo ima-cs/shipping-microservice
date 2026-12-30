@@ -13,7 +13,7 @@ services:
       timeout: 3s
       retries: 30
   shipping:
-    image: imaneibnchakroune9/shipping-service:2.0
+    image: imaneibnchakroune9/shipping-service:3.0
     build: .
     environment:
       DATABASE_URL: postgresql://shipping:${POSTGRES_PASSWORD}@postgres:5432/shipping
@@ -24,7 +24,7 @@ services:
     depends_on:
       postgres: {condition: service_healthy}
   relay:
-    image: imaneibnchakroune9/shipping-service:2.0
+    image: imaneibnchakroune9/shipping-service:3.0
     build: .
     command: ["python", "outbox_worker.py"]
     environment:

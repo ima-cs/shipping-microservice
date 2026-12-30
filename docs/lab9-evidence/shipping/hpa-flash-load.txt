@@ -1,0 +1,1 @@
+{"requestedRps": 27.0, "elapsedSeconds": 315.0, "statuses": {"200": 7313, "transport-error": 212, "502": 84}, "requests": 7609, "meanLatencyMs": 283.11}
