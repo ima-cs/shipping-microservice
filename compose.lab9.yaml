@@ -1,0 +1,76 @@
+services:
+  postgres:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  shipping:
+    image: imaneibnchakroune9/shipping-service:3.0
+    ports: !override ["127.0.0.1:38086:8086"]
+    environment:
+      ORDERS_URL: https://orders:8444
+      ORDERS_TLS_DIR: /run/orders-client
+      JWT_PUBLIC_KEY_FILE: /run/jwt/public.pem
+    volumes:
+      - ./secrets/lab9/shipping:/run/orders-client:ro
+      - ./secrets/lab9/jwt/public.pem:/run/jwt/public.pem:ro
+  relay:
+    image: imaneibnchakroune9/shipping-service:3.0
+  auth-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: auth
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: [lab9-auth:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U auth -d auth]
+      interval: 3s
+      retries: 30
+  orders-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: [lab9-orders:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U orders -d orders]
+      interval: 3s
+      retries: 30
+  auth:
+    image: shipping-lab9-auth:collective-73a76dc
+    build: .tools/collective/services/auth
+    environment:
+      AUTH_DATABASE_URL: postgresql://auth:${POSTGRES_PASSWORD}@auth-db:5432/auth
+      JWT_PUBLIC_KEY_FILE: /run/jwt/public.pem
+      JWT_PRIVATE_KEY_FILE: /run/jwt/private.pem
+    volumes: [./secrets/lab9/jwt:/run/jwt:ro]
+    ports: ["127.0.0.1:38081:8081"]
+    depends_on:
+      auth-db: {condition: service_healthy}
+  orders:
+    image: shipping-lab9-orders:collective-73a76dc
+    build: .tools/collective/services/orders
+    environment:
+      ORDERS_DATABASE_URL: postgresql://orders:${POSTGRES_PASSWORD}@orders-db:5432/orders
+      JWT_PUBLIC_KEY_FILE: /run/jwt/public.pem
+      TLS_DIR: /run/tls
+      INVENTORY_TRANSPORT: rest
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    volumes:
+      - ./secrets/lab9/jwt/public.pem:/run/jwt/public.pem:ro
+      - ./secrets/lab9/orders:/run/tls:ro
+    depends_on:
+      orders-db: {condition: service_healthy}
+  gateway:
+    image: shipping-lab9-gateway:collective-73a76dc
+    build: .tools/collective/services/api-gateway
+    environment:
+      AUTH_SERVICE_URL: http://auth:8081
+      SHIPPING_SERVICE_URL: http://shipping:8086
+      ORDERS_SERVICE_URL: http://orders:8084
+      REGISTRY_TOKEN: ${POSTGRES_PASSWORD}
+    ports: ["127.0.0.1:38080:8080"]
+volumes:
+  lab9-auth:
+  lab9-orders:
