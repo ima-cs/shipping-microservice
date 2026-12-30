@@ -18,8 +18,11 @@ if __name__ == "__main__":
     for arguments in [("get", "nodes"), ("get", "apiservices", "v1beta1.metrics.k8s.io"), ("-n", "shipping-lab9", "get", "hpa"), ("-n", "shipping-lab9", "get", "deployments"), ("-n", "shipping-lab9", "get", "pods"), ("-n", "shipping-lab9", "top", "pods"), ("-n", "shipping-lab9", "get", "events", "--field-selector", "involvedObject.kind=HorizontalPodAutoscaler", "--sort-by=.lastTimestamp")]:
         transcript.extend(["\n$ kubectl " + " ".join(arguments), command(*arguments)])
     (EVIDENCE / "cluster-final.txt").write_text("\n".join(transcript), encoding="utf-8")
+    jobs = json.loads(command("-n", "shipping-lab9", "get", "jobs", "-o", "json"))["items"]
+    flash_jobs = sorted((job for job in jobs if job["metadata"]["name"].startswith("load-flash-")), key=lambda job: job["metadata"]["creationTimestamp"])
+    if flash_jobs:
+        (EVIDENCE / "hpa-flash-initial-load.txt").write_text(command("-n", "shipping-lab9", "logs", "job/" + flash_jobs[0]["metadata"]["name"]), encoding="utf-8")
     for filename, arguments in {
-        "hpa-flash-initial-load.txt": ("-n", "shipping-lab9", "logs", "job/load-flash-1798666419"),
         "hpa-events-raw.json": ("-n", "shipping-lab9", "get", "events", "--field-selector", "involvedObject.kind=HorizontalPodAutoscaler", "-o", "json"),
         "hpa-final-state.json": ("-n", "shipping-lab9", "get", "hpa", "-o", "json"),
     }.items():

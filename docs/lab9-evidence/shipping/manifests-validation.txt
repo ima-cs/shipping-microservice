@@ -1,0 +1,19 @@
+deployment.yaml
+deployment.apps/shipping-service configured (server dry run)
+
+service.yaml
+service/shipping unchanged (server dry run)
+
+relay.yaml
+deployment.apps/shipping-relay unchanged (server dry run)
+
+hpa.yaml
+horizontalpodautoscaler.autoscaling/shipping-hpa unchanged (server dry run)
+
+nginx-hpa.yaml
+configmap/shipping-nginx-hpa unchanged (server dry run)
+deployment.apps/shipping-nginx-hpa unchanged (server dry run)
+service/shipping-nginx-hpa unchanged (server dry run)
+
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
