@@ -44,7 +44,7 @@ def run():
             sql("shipping-lab9-auth-db-1", "auth", "auth", f"UPDATE users SET role='ADMIN' WHERE id='{user_id}';")
         login = auth.post("/api/auth/login", json={"email": email, "password": password})
         assert login.status_code == 200
-        accounts[name] = {"sub": user_id, "token": login.json()["token"]}
+        accounts[name] = {"sub": user_id, "token": login.json()["token"], "email": email, "password": password}
     record("PASS real collective Auth register/login: RS256 CUSTOMER and ADMIN JWTs (not recorded)")
     order_id = "lab9-" + key
     statement = f"INSERT INTO orders(id,user_id,customer_name,customer_address,customer_city,total,status,created_at) VALUES ('{order_id}','{accounts['alice']['sub']}','LAB9 Test','Test address','Rabat',1,'PAID',now());"

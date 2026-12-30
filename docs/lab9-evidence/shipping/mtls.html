@@ -1,0 +1,11 @@
+<!doctype html><html lang='fr'><meta charset='utf-8'><title>mTLS, RabbitMQ, Kafka et persistance</title><style>body{font:20px Arial;padding:32px;background:#f2f5fa;color:#18263d;max-width:1200px;margin:auto}h1{font-size:30px;color:#153d70}p{line-height:1.4}pre{background:white;border:1px solid #bbc9dc;border-radius:8px;padding:20px;white-space:pre-wrap;font:20px Consolas;line-height:1.4}</style><h1>mTLS, RabbitMQ, Kafka et persistance</h1><p>Imane Ibnchakroune — Shipping LAB 9<br>Visualiseur des transcriptions réelles enregistrées ; aucune reconstitution d'un terminal.</p><pre>PASS authenticated concurrent creation through real Shipping -&gt; real Orders mTLS; one shipment (201/200)
+PASS status progression PREPARING -&gt; SHIPPED -&gt; IN_TRANSIT -&gt; DELIVERED with Orders mTLS synchronization
+PASS mTLS trusted shipping certificate -&gt; real Orders 200
+PASS mTLS rejects no client certificate
+PASS mTLS rejects untrusted client CA
+PASS mTLS rejects wrong server identity
+PASS mTLS trusted but unauthorized catalog identity -&gt; 403
+PASS real RabbitMQ ShipmentRequested duplicate -&gt; one persisted PostgreSQL shipment, Orders mTLS
+PASS real RabbitMQ local Saga compensation and PostgreSQL inbox deduplication
+PASS real Kafka consumption: created, cancelled, status changed from PostgreSQL outbox
+PASS PostgreSQL persistence after Shipping restart; real Orders ownership verification remains functional</pre></html>

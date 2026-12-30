@@ -1,0 +1,53 @@
+Collected UTC: 2026-12-30T22:29:25.725256+00:00
+
+$ kubectl get nodes
+NAME                          STATUS   ROLES           AGE     VERSION
+shipping-lab9-control-plane   Ready    control-plane   3h10m   v1.37.0
+
+
+$ kubectl get apiservices v1beta1.metrics.k8s.io
+NAME                     SERVICE                      AVAILABLE   AGE
+v1beta1.metrics.k8s.io   kube-system/metrics-server   True        3h5m
+
+
+$ kubectl -n shipping-lab9 get hpa
+NAME           REFERENCE                     TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+shipping-hpa   Deployment/shipping-service   cpu: 4%/70%   1         6         1          10m
+
+
+$ kubectl -n shipping-lab9 get deployments
+NAME                 READY   UP-TO-DATE   AVAILABLE   AGE
+shipping-nginx-hpa   1/1     1            1           178m
+shipping-relay       1/1     1            1           178m
+shipping-service     1/1     1            1           178m
+
+
+$ kubectl -n shipping-lab9 get pods
+NAME                                  READY   STATUS      RESTARTS   AGE
+load-calibration-1798659504-zb5s8     0/1     Completed   0          171m
+load-flash-1798666419-dlj4b           0/1     Completed   0          55m
+load-flash-1798669069-5szqj           0/1     Completed   0          11m
+load-normal-1798660200-5jrmc          0/1     Completed   0          159m
+shipping-nginx-hpa-7b979dcfd6-nwkg2   1/1     Running     0          178m
+shipping-relay-8547f5b99c-sqwhw       1/1     Running     0          178m
+shipping-service-65c9f65f79-578cd     1/1     Running     0          11m
+
+
+$ kubectl -n shipping-lab9 top pods
+NAME                                  CPU(cores)   MEMORY(bytes)   
+shipping-nginx-hpa-7b979dcfd6-nwkg2   0m           1Mi             
+shipping-relay-8547f5b99c-sqwhw       13m          26Mi            
+shipping-service-65c9f65f79-578cd     9m           53Mi            
+
+
+$ kubectl -n shipping-lab9 get events --field-selector involvedObject.kind=HorizontalPodAutoscaler --sort-by=.lastTimestamp
+LAST SEEN   TYPE      REASON                         OBJECT                                 MESSAGE
+54m         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 5; reason: cpu resource utilization (percentage of request) above target
+53m         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 6; reason: cpu resource utilization (percentage of request) above target
+50m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/shipping-hpa   failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+50m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/shipping-hpa   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+49m         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 1; reason: All metrics below target
+10m         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 5; reason: cpu resource utilization (percentage of request) above target
+7m29s       Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 4; reason: All metrics below target
+6m59s       Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 3; reason: All metrics below target
+5m13s       Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 1; reason: All metrics below target

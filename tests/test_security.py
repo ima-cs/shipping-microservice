@@ -45,7 +45,7 @@ def test_rejects_invalid_credentials(variant, signing_key):
     elif variant == "no-exp":
         value = jwt.encode({"sub": "alice", "iss": "auth-service", "aud": "msoa-api", "iat": int(time.time())}, signing_key, algorithm="RS256")
     elif variant == "algorithm":
-        value = jwt.encode({"sub": "alice", "exp": int(time.time()) + 300}, "test-only-untrusted-key", algorithm="HS256")
+        value = jwt.encode({"sub": "alice", "exp": int(time.time()) + 300}, "test-only-untrusted-key-with-32-bytes", algorithm="HS256")
     elif variant == "empty-sub":
         value = token(signing_key, sub="")
     response = call("/api/shipments", "Bearer " + value if value else None)

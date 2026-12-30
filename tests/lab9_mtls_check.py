@@ -30,7 +30,9 @@ for label, verify, host in [
 ]:
     try:
         request(verify, host)
-    except httpx.TransportError:
+    except httpx.TransportError as error:
+        if label == "wrong server identity":
+            assert "CERTIFICATE_VERIFY_FAILED" in str(error) and ("mismatch" in str(error).lower() or "not valid" in str(error).lower()), str(error)
         print("PASS mTLS rejects " + label, flush=True)
     else:
         raise AssertionError("TLS unexpectedly accepted: " + label)

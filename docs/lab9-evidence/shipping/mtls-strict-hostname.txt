@@ -1,0 +1,6 @@
+PASS mTLS trusted shipping certificate -> real Orders 200
+PASS mTLS rejects no client certificate
+PASS mTLS rejects untrusted client CA
+PASS mTLS rejects wrong server identity
+PASS mTLS trusted but unauthorized catalog identity -> 403
+PASS shipping certificate cannot change Orders status to PAID

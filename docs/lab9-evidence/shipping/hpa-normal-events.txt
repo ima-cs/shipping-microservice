@@ -1,0 +1,2 @@
+LAST SEEN   TYPE     REASON              OBJECT                                 MESSAGE
+5m1s        Normal   SuccessfulRescale   horizontalpodautoscaler/shipping-hpa   New size: 1; reason: All metrics below target

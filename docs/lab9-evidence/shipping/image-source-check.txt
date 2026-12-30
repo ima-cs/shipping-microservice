@@ -1,0 +1,1 @@
+PASS Linux amd64; JWT/psycopg/Pika/Kafka/SSL imports; explicit Shipping-only file inventory; all files match source SHA256; no private key, secret, DB, cache or Read Model

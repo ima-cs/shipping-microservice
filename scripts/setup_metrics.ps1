@@ -1,10 +1,10 @@
-param([string]$Kubeconfig = '.tools/kubeconfig')
+param([string]$Kubeconfig = '.tools/kubeconfig', [string]$Python = 'python')
 $ErrorActionPreference = 'Stop'
 Invoke-WebRequest 'https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.2/components.yaml' -OutFile .tools/metrics-server.yaml
 docker cp shipping-lab9-control-plane:/var/lib/kubelet/pki/kubelet.crt .tools/kubelet.crt
 kubectl --kubeconfig $Kubeconfig -n kube-system create configmap kubelet-serving-ca --from-file=ca.crt=.tools/kubelet.crt --dry-run=client -o yaml | kubectl --kubeconfig $Kubeconfig apply -f -
 kubectl --kubeconfig $Kubeconfig -n kube-system create secret tls metrics-serving-tls --cert=secrets/metrics/metrics-server.kube-system.svc/tls.crt --key=secrets/metrics/metrics-server.kube-system.svc/tls.key --dry-run=client -o yaml | kubectl --kubeconfig $Kubeconfig apply -f -
-python scripts/secure_metrics_manifest.py
+& $Python scripts/secure_metrics_manifest.py
 if ($LASTEXITCODE -ne 0) { throw 'Secure Metrics Server manifest generation failed' }
 kubectl --kubeconfig $Kubeconfig apply -f .tools/metrics-secure.yaml
 $node = (kubectl --kubeconfig $Kubeconfig get nodes -o json | ConvertFrom-Json).items[0]

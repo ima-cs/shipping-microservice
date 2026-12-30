@@ -1,0 +1,29 @@
+<!doctype html><html lang='fr'><meta charset='utf-8'><title>HPA — flash — mesures réelles</title><style>body{font:20px Arial;padding:32px;background:#f2f5fa;color:#18263d;max-width:1200px;margin:auto}h1{font-size:30px;color:#153d70}p{line-height:1.4}pre{background:white;border:1px solid #bbc9dc;border-radius:8px;padding:20px;white-space:pre-wrap;font:20px Consolas;line-height:1.4}</style><h1>HPA — flash — mesures réelles</h1><p>Imane Ibnchakroune — Shipping LAB 9<br>Visualiseur des transcriptions réelles enregistrées ; aucune reconstitution d'un terminal.</p><pre>UTC                         phase                        Pods  CPU moyen
+Échantillons sélectionnés ; toutes les mesures figurent dans le JSON.
+2026-12-30T22:17:52   warmup-three-replicas         3   136.8 %
+2026-12-30T22:18:42   warmup-three-replicas         3   101.9 %
+2026-12-30T22:19:08   autoscaling                   5   100.2 %
+2026-12-30T22:19:32   autoscaling                   5   92.9 %
+2026-12-30T22:21:18   autoscaling                   5   45.6 %
+2026-12-30T22:22:11   autoscaling                   4   40.9 %
+2026-12-30T22:22:44   autoscaling                   3   56.5 %
+2026-12-30T22:23:01   autoscaling                   3   73.8 %
+2026-12-30T22:23:40   cooldown                      3   22.0 %
+2026-12-30T22:24:29   cooldown                      1   3.8 %
+2026-12-30T22:25:17   cooldown                      1   3.5 %
+2026-12-30T22:25:33   cooldown                      1   4.6 %
+
+Charge HTTP :
+{&quot;requestedRps&quot;: 27.0, &quot;elapsedSeconds&quot;: 315.0, &quot;statuses&quot;: {&quot;200&quot;: 7313, &quot;transport-error&quot;: 212, &quot;502&quot;: 84}, &quot;requests&quot;: 7609, &quot;meanLatencyMs&quot;: 283.11}
+
+Événements Kubernetes :
+LAST SEEN   TYPE      REASON                         OBJECT                                 MESSAGE
+50m         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 5; reason: cpu resource utilization (percentage of request) above target
+49m         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 6; reason: cpu resource utilization (percentage of request) above target
+46m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/shipping-hpa   failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+46m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/shipping-hpa   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)
+45m         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 1; reason: All metrics below target
+6m31s       Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 5; reason: cpu resource utilization (percentage of request) above target
+3m39s       Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 4; reason: All metrics below target
+3m9s        Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 3; reason: All metrics below target
+83s         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping-hpa   New size: 1; reason: All metrics below target</pre></html>
