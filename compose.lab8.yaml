@@ -13,6 +13,7 @@ services:
       timeout: 3s
       retries: 30
   shipping:
+    image: imaneibnchakroune9/shipping-service:2.0
     build: .
     environment:
       DATABASE_URL: postgresql://shipping:${POSTGRES_PASSWORD}@postgres:5432/shipping
@@ -23,6 +24,7 @@ services:
     depends_on:
       postgres: {condition: service_healthy}
   relay:
+    image: imaneibnchakroune9/shipping-service:2.0
     build: .
     command: ["python", "outbox_worker.py"]
     environment:
@@ -31,7 +33,11 @@ services:
     depends_on:
       postgres: {condition: service_healthy}
   dashboard:
-    build: .
+    profiles: [cqrs]
+    image: shipping-readmodel:lab8-local
+    build:
+      context: .
+      dockerfile: Dockerfile.readmodel
     command: ["uvicorn", "readmodel:app", "--host", "0.0.0.0", "--port", "8091"]
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:19092

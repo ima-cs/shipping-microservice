@@ -28,6 +28,9 @@ evidence/
 .gitattributes
 
 .tools/
+lab8-evidence/
+docs/
+*.pdf
 subject.txt
 readmodel/
 

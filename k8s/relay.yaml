@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shipping-relay
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: shipping-relay}
+  template:
+    metadata:
+      labels: {app: shipping-relay}
+    spec:
+      containers:
+        - name: relay
+          image: imaneibnchakroune9/shipping-service:2.0
+          command: [python, outbox_worker.py]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: shipping-database
+                  key: database-url
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: kafka:9092
+            - name: KAFKA_TOPIC
+              value: ecommerce-events

@@ -1,0 +1,9 @@
+services:
+  postgres:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  shipping:
+    ports: !override ["127.0.0.1:28086:8086"]
+    environment:
+      ORDERS_URL: http://127.0.0.1:8084

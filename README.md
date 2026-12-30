@@ -2,6 +2,34 @@
 
 Microservice de gestion des expéditions du projet collectif [MSOA E-commerce](https://github.com/DOUAEM449/MSOA-E-com-Microservices), responsable : Imane Ibnchakroune. Il crée les expéditions associées aux commandes payées, expose leur suivi et applique les transitions de statut. Une demande peut arriver par REST ou par RabbitMQ. Le code comprend les contributions Shipping des LAB 4 à 7, extraites du dépôt collectif.
 
+## Livraison finale LAB 8 — 2.0
+
+Dépôt individuel : https://github.com/ima-cs/shipping-microservice.
+Image finale : [imaneibnchakroune9/shipping-service:2.0](https://hub.docker.com/r/imaneibnchakroune9/shipping-service/tags?name=2.0). Le tag historique 1.0 est conservé ; les références 1.0 ci-dessous décrivent le LAB 7.
+Python/FastAPI utilise PostgreSQL 16 via psycopg lorsque `DATABASE_URL=postgresql://USER:PASSWORD@postgres:5432/shipping` est définie. Sans cette variable, SQLite reste disponible.
+
+Depuis la racine du dépôt individuel :
+
+```powershell
+Copy-Item .env.example .env
+# Choisir POSTGRES_PASSWORD (URL-safe) et adapter ORDERS_URL dans .env, jamais dans Git.
+docker compose -f compose.lab8.yaml config --quiet
+docker build --platform linux/amd64 -t imaneibnchakroune9/shipping-service:2.0 .
+docker compose -f compose.lab8.yaml up -d --no-build
+Invoke-RestMethod http://127.0.0.1:18086/health
+Invoke-RestMethod http://127.0.0.1:18086/api/shipments
+docker pull imaneibnchakroune9/shipping-service:2.0
+```
+
+Shipping écoute toujours sur 8086 ; Compose expose 18086. PostgreSQL, RabbitMQ et Kafka restent des conteneurs externes. Orders reste externe et doit confirmer les commandes PAID. Le volume `shipping-pg` conserve les données ; éviter `down -v` pour les préserver.
+La migration `python migrate_sqlite.py chemin/vers/copie.db` exige DATABASE_URL et les dépendances installées : source en lecture seule, copie transactionnelle, reprise idempotente des lignes identiques, rejet des conflits. Ne pas copier la base locale dans l'image.
+
+La Saga locale consomme `ShipmentCancelRequested` via RabbitMQ et compense PREPARING vers CANCELLED. L'inbox déduplique messageId ; l'outbox transactionnelle est publiée par `relay` vers Kafka au moins une fois. Les consommateurs doivent dédupliquer eventId. Les snapshots séquencés alimentent CQRS. La Saga collective reste à intégrer et n'est pas validée par les seuls tests locaux.
+
+Le prototype `readmodel.py` est une application indépendante (API sur 8091, consommateur Kafka et stockage propres). Son code, ses tests, le rapport PDF et ses preuves restent conservés pour traçabilité. Il est exclu de l'image Shipping par COPY explicites. Il doit être extrait vers un dépôt et une image publiés distincts pour respecter les consignes du professeur. `Dockerfile.readmodel` et le profil Compose `--profile cqrs` servent uniquement à reproduire le LAB 8 localement ; aucune image Read Model n'est publiée ici.
+
+Les fichiers personnels, secrets, bases locales et caches sont exclus de l'image. Les résultats réels et les limites figurent dans [docs/release-2.0.md](docs/release-2.0.md).
+
 ## Technologies
 
 Python 3.12, FastAPI, Uvicorn, SQLite, HTTPX, RabbitMQ (Pika), Kafka (confluent-kafka), Docker, Kubernetes et NGINX. Image publiée : [imaneibnchakroune9/shipping-service:1.0](https://hub.docker.com/r/imaneibnchakroune9/shipping-service).
@@ -27,7 +55,7 @@ Documentation interactive : http://localhost:8086/docs ; contrat détaillé : [A
 | `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Publication des événements Shipping. |
 | `KAFKA_TOPIC` | `ecommerce-events` | Topic des événements `ShipmentCreated` et `ShipmentStatusChanged`. |
 
-Le service démarre sans les autres composants, mais leurs fonctionnalités respectives exigent qu'ils soient disponibles. Le consommateur RabbitMQ retente la connexion ; la publication Kafka est au mieux et sa livraison n'est pas garantie. `/health` ne vérifie pas les dépendances. Aucun code des autres microservices n'est inclus. Fournir Orders, RabbitMQ et Kafka séparément ; adapter les variables à leurs adresses réelles. Les identifiants RabbitMQ indiqués sont ceux d'un broker de développement local.
+Avec DATABASE_URL, PostgreSQL doit être disponible au démarrage. Le consommateur RabbitMQ retente la connexion. PostgreSQL enregistre les événements dans une outbox transactionnelle ; le processus externe `outbox_worker.py` de la même image retente la livraison Kafka. En mode historique SQLite seulement, Kafka reste au mieux. `/health` ne vérifie pas les dépendances. Fournir PostgreSQL, Orders, RabbitMQ et Kafka séparément.
 
 ## Installation et exécution locale
 
@@ -74,6 +102,6 @@ kubectl port-forward svc/shipping-nginx 18080:80
 
 Le script attend exactement trois Pods Shipping prêts, attribue les poids NGINX 6:4:3, crée la ConfigMap et déploie NGINX. Il faut le relancer après un remplacement de Pod pour actualiser ses adresses. Le NodePort est 30086 ; le port-forward expose `/health` sur http://localhost:18080/health.
 
-**Limite majeure :** les trois réplicas ont chacun une base SQLite locale et éphémère. Les lectures, l'unicité des commandes et les messages ne sont pas cohérents entre réplicas ; les données disparaissent lors du remplacement d'un conteneur. Cette configuration illustre le LAB 7 et ne convient pas à un usage nécessitant un stockage fiable partagé. Une base transactionnelle réseau et une stratégie de livraison des événements sont nécessaires.
+Les manifestes finaux utilisent l'image 2.0 et le Secret `shipping-database`, clé `database-url`, pour partager PostgreSQL entre les trois réplicas. Déployer PostgreSQL avec stockage persistant et créer ce Secret hors Git. Appliquer aussi `kubectl apply -f k8s/relay.yaml` pour publier l'outbox Kafka. Adapter RabbitMQ avec des identifiants fournis par Secret. Le mode SQLite historique ne convient pas aux réplicas partagés.
 
 Les documents [LAB 6](docs/lab6-shipping-answers.md) et [LAB 7](docs/lab7-shipping-answers.md) conservent le contexte historique du monorepo ; leurs anciennes commandes doivent être remplacées par celles de ce README.

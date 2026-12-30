@@ -1,14 +1,14 @@
 ﻿# LAB 8 — Shipping : exécution
 
-Le code est dans `shipping/` et le rapport PDF à la racine. Python 3.12, Docker et Docker Compose sont requis. Le projet conserve les fonctionnalités LAB 4–7 ; PostgreSQL est activé par `DATABASE_URL`, sinon Shipping utilise SQLite.
+Dans ce dépôt individuel, le code et le rapport PDF sont à la racine. Python 3.12, Docker et Docker Compose sont requis. Le projet conserve les fonctionnalités LAB 4–7 ; PostgreSQL est activé par `DATABASE_URL`, sinon Shipping utilise SQLite. Voir README.md pour la version finale 2.0 et la séparation du prototype CQRS.
 
-Dans PowerShell, depuis `shipping/` :
+Dans PowerShell, depuis la racine du dépôt individuel :
 
 ```powershell
 Copy-Item .env.example .env
 # Modifier POSTGRES_PASSWORD dans .env : valeur locale URL-safe, sans caractères spéciaux.
 docker compose -f compose.lab8.yaml config --quiet
-docker compose -f compose.lab8.yaml up -d --build
+docker compose -f compose.lab8.yaml --profile cqrs up -d --build
 Invoke-RestMethod http://127.0.0.1:18086/health
 Invoke-RestMethod http://127.0.0.1:18091/api/dashboard/shipping
 ```

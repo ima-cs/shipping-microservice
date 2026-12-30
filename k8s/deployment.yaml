@@ -13,12 +13,17 @@ spec:
     spec:
       containers:
         - name: shipping
-          image: imaneibnchakroune9/shipping-service:1.0
+          image: imaneibnchakroune9/shipping-service:2.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8086
               name: http
           env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: shipping-database
+                  key: database-url
             - name: ORDERS_URL
               value: http://orders:8084
             # Pika defaults match the lab broker. No credentials in Git.
