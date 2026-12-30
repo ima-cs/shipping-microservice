@@ -1,107 +1,130 @@
-﻿# Shipping microservice
+# Shipping — LAB 9 : Résilience et sécurité
 
-Microservice de gestion des expéditions du projet collectif [MSOA E-commerce](https://github.com/DOUAEM449/MSOA-E-com-Microservices), responsable : Imane Ibnchakroune. Il crée les expéditions associées aux commandes payées, expose leur suivi et applique les transitions de statut. Une demande peut arriver par REST ou par RabbitMQ. Le code comprend les contributions Shipping des LAB 4 à 7, extraites du dépôt collectif.
+**Imane Ibnchakroune** — Projet universitaire MSOA e-commerce, LAB 4 à 9.
 
-## Livraison finale LAB 8 — 2.0
+- Dépôt individuel : https://github.com/ima-cs/shipping-microservice
+- Image finale : **imaneibnchakroune9/shipping-service:3.0**, Linux amd64
+- Docker Hub : https://hub.docker.com/r/imaneibnchakroune9/shipping-service/tags?name=3.0
+- [Réponses Q1–Q12](docs/lab9-shipping-answers.md) · [Checklist](docs/lab9-checklist.md) · [Preuves](docs/lab9-evidence/shipping/README.md)
 
-Dépôt individuel : https://github.com/ima-cs/shipping-microservice.
-Image finale : [imaneibnchakroune9/shipping-service:2.0](https://hub.docker.com/r/imaneibnchakroune9/shipping-service/tags?name=2.0). Le tag historique 1.0 est conservé ; les références 1.0 ci-dessous décrivent le LAB 7.
-Python/FastAPI utilise PostgreSQL 16 via psycopg lorsque `DATABASE_URL=postgresql://USER:PASSWORD@postgres:5432/shipping` est définie. Sans cette variable, SQLite reste disponible.
+## Architecture
 
-Depuis la racine du dépôt individuel :
+Python 3.12, FastAPI sur **8086**, PostgreSQL (psycopg), RabbitMQ (Pika), Kafka (confluent-kafka), Docker, Kubernetes HPA et NGINX.
+Auth émet un JWT RS256 ; Gateway le transmet ; Shipping valide localement puis autorise selon rôle et propriété vérifiée auprès d'Orders en mTLS.
+PostgreSQL conserve expéditions, inbox Saga et outbox ; un conteneur relay de la même image publie les événements Kafka.
+Tous les réplicas partagent la base et la queue RabbitMQ, avec idempotence et ACK manuel après persistance.
 
-```powershell
-Copy-Item .env.example .env
-# Choisir POSTGRES_PASSWORD (URL-safe) et adapter ORDERS_URL dans .env, jamais dans Git.
-docker compose -f compose.lab8.yaml config --quiet
-docker build --platform linux/amd64 -t imaneibnchakroune9/shipping-service:2.0 .
-docker compose -f compose.lab8.yaml up -d --no-build
-Invoke-RestMethod http://127.0.0.1:18086/health
-Invoke-RestMethod http://127.0.0.1:18086/api/shipments
-docker pull imaneibnchakroune9/shipping-service:2.0
-```
+L'image n'embarque que Shipping. Auth, Orders, Gateway, PostgreSQL, RabbitMQ et Kafka sont externes. Le prototype CQRS autonome `readmodel.py`, son rapport et ses preuves restent conservés dans le dépôt mais sont exclus de l'image ; un dépôt et une image distincts restent requis pour sa soumission autonome.
+Les tags historiques 1.0 et 2.0 restent conservés ; [documentation LAB 8 archivée](docs/README-LAB8.md), [LAB 8](LAB8_README.md), [LAB 6](docs/lab6-shipping-answers.md), [LAB 7](docs/lab7-shipping-answers.md).
 
-Shipping écoute toujours sur 8086 ; Compose expose 18086. PostgreSQL, RabbitMQ et Kafka restent des conteneurs externes. Orders reste externe et doit confirmer les commandes PAID. Le volume `shipping-pg` conserve les données ; éviter `down -v` pour les préserver.
-La migration `python migrate_sqlite.py chemin/vers/copie.db` exige DATABASE_URL et les dépendances installées : source en lecture seule, copie transactionnelle, reprise idempotente des lignes identiques, rejet des conflits. Ne pas copier la base locale dans l'image.
+## API et autorisation
 
-La Saga locale consomme `ShipmentCancelRequested` via RabbitMQ et compense PREPARING vers CANCELLED. L'inbox déduplique messageId ; l'outbox transactionnelle est publiée par `relay` vers Kafka au moins une fois. Les consommateurs doivent dédupliquer eventId. Les snapshots séquencés alimentent CQRS. La Saga collective reste à intégrer et n'est pas validée par les seuls tests locaux.
+| Méthode et chemin | Autorisation |
+|---|---|
+| GET /health | Public, processus actif |
+| GET /ready | Public, connexion SQL disponible sans détail sensible |
+| GET /docs, /redoc, /openapi.json | Public, schémas uniquement |
+| GET /api/shipments | ADMIN |
+| GET /api/shipments/order/{orderId} | CUSTOMER propriétaire ou ADMIN |
+| POST /api/shipments | CUSTOMER propriétaire ou ADMIN ; nouvelle commande PAID |
+| PATCH /api/shipments/{id}/status | ADMIN |
 
-Le prototype `readmodel.py` est une application indépendante (API sur 8091, consommateur Kafka et stockage propres). Son code, ses tests, le rapport PDF et ses preuves restent conservés pour traçabilité. Il est exclu de l'image Shipping par COPY explicites. Il doit être extrait vers un dépôt et une image publiés distincts pour respecter les consignes du professeur. `Dockerfile.readmodel` et le profil Compose `--profile cqrs` servent uniquement à reproduire le LAB 8 localement ; aucune image Read Model n'est publiée ici.
+POST : `{"orderId":"...","address":{"name":"...","address":"...","city":"..."}}`.
+PATCH : `{"status":"SHIPPED"}`. Progression PREPARING → SHIPPED → IN_TRANSIT → DELIVERED.
+Une création répétée renvoie le même identifiant (201 puis 200). La propriété est contrôlée même lors d'une répétition.
+Les demandes RabbitMQ et la compensation locale PREPARING → CANCELLED restent sur la queue durable `shipping_requests` ; aucune route HTTP Saga anonyme n'est ajoutée.
+`401` : identité absente/invalide ; `403` : rôle ou propriété insuffisants, y compris si Orders ne peut pas prouver la propriété.
 
-Les fichiers personnels, secrets, bases locales et caches sont exclus de l'image. Les résultats réels et les limites figurent dans [docs/release-2.0.md](docs/release-2.0.md).
+## Variables et secrets
 
-## Technologies
+| Variable | Configuration |
+|---|---|
+| DATABASE_URL | `postgresql://USER:PASSWORD@postgres:5432/shipping` ; nécessaire pour LAB 8/9 partagé |
+| JWT_PUBLIC_KEY_FILE | Chemin obligatoire de la clé RSA publique Auth, montée en lecture seule |
+| ORDERS_URL | `https://orders:8444` ; le SAN serveur doit contenir orders |
+| ORDERS_TLS_DIR | Dossier contenant ca.crt, tls.crt et tls.key de Shipping |
+| RABBITMQ_URL | URL AMQP avec identifiants, queue shipping_requests |
+| KAFKA_BOOTSTRAP_SERVERS | Adresse des brokers ; `kafka:19092` en Compose |
+| KAFKA_TOPIC | `ecommerce-events` par défaut |
+| POSTGRES_PASSWORD | Compose uniquement, valeur URL-safe locale hors Git |
 
-Python 3.12, FastAPI, Uvicorn, SQLite, HTTPX, RabbitMQ (Pika), Kafka (confluent-kafka), Docker, Kubernetes et NGINX. Image publiée : [imaneibnchakroune9/shipping-service:1.0](https://hub.docker.com/r/imaneibnchakroune9/shipping-service).
+Contrat JWT collectif : RS256 fixé, iss=auth-service, aud=msoa-api, sub/iat/exp requis, role CUSTOMER ou ADMIN ; nbf vérifié si présent, tolérance d'horloge 10 s. Validité Auth utilisateur 30 min, partenaires 15 min. Les scopes de partenaires n'accordent pas de droit Shipping.
+Shipping refuse de démarrer sans clé publique. Il ne contacte pas Auth pour vérifier chaque requête et ne fait pas confiance aux headers X-Role/X-User.
+Le mTLS vérifie CA, nom serveur et certificat client, avec TLS 1.2 minimum ; aucune désactivation TLS. Le sidecar collectif HTTP est supporté uniquement sur loopback (défaut 127.0.0.1:9084), à condition qu'il authentifie ensuite Orders par mTLS.
 
-## API REST
+Les fichiers `secrets/`, `.env`, clés privées, bases locales et caches sont ignorés. La CA privée et la clé privée JWT ne sont jamais montées dans Shipping. Les certificats de développement ne doivent pas être utilisés en production.
 
-| Méthode | Chemin | Rôle |
-| --- | --- | --- |
-| GET | `/health` | État du processus HTTP |
-| GET | `/api/shipments` | Liste des expéditions |
-| GET | `/api/shipments/order/{orderId}` | Expédition d'une commande |
-| POST | `/api/shipments` | Création idempotente : `{"orderId":"...","address":{"name":"...","address":"...","city":"..."}}` |
-| PATCH | `/api/shipments/{id}/status` | Progression : `{"status":"SHIPPED"}` |
+## Lancement local isolé et tests réels
 
-Documentation interactive : http://localhost:8086/docs ; contrat détaillé : [API_CONTRACT.md](API_CONTRACT.md). Les transitions sont `PREPARING → SHIPPED → IN_TRANSIT → DELIVERED`. Une commande doit être payée pour créer une expédition.
-
-## Dépendances et configuration
-
-| Variable | Valeur locale par défaut | Utilisation |
-| --- | --- | --- |
-| `ORDERS_URL` | `http://localhost:8084` | Vérification des commandes et synchronisation des statuts. Orders doit être accessible pour créer une nouvelle expédition. |
-| `RABBITMQ_URL` | `amqp://guest:guest@localhost:5672/%2F` | Consommation de `ShipmentRequested` depuis `shipping_requests`. |
-| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Publication des événements Shipping. |
-| `KAFKA_TOPIC` | `ecommerce-events` | Topic des événements `ShipmentCreated` et `ShipmentStatusChanged`. |
-
-Avec DATABASE_URL, PostgreSQL doit être disponible au démarrage. Le consommateur RabbitMQ retente la connexion. PostgreSQL enregistre les événements dans une outbox transactionnelle ; le processus externe `outbox_worker.py` de la même image retente la livraison Kafka. En mode historique SQLite seulement, Kafka reste au mieux. `/health` ne vérifie pas les dépendances. Fournir PostgreSQL, Orders, RabbitMQ et Kafka séparément.
-
-## Installation et exécution locale
-
-Depuis la racine, avec Python 3.12 (PowerShell) :
+Prérequis : Python 3.12, Git, Docker Desktop Linux, Docker Compose récent (support !override/!reset), accès réseau pour récupérer les fixtures collectives et dépendances. Le code collectif est figé au commit 73a76dc et ne fait jamais partie de l'image Shipping.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 8086
+.\.venv\Scripts\python -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python -m playwright install chromium
+.\scripts\prepare_collective.ps1
+.\.venv\Scripts\python scripts/dev_certs.py secrets/lab9
+.\.venv\Scripts\python scripts/dev_certs.py secrets/rogue
+$env:POSTGRES_PASSWORD = [guid]::NewGuid().ToString('N')
+Set-Content secrets/runtime.env ('POSTGRES_PASSWORD=' + $env:POSTGRES_PASSWORD)
+docker compose --env-file secrets/runtime.env -p shipping-lab9 -f compose.lab8.yaml -f compose.lab9.yaml config --quiet
+docker compose --env-file secrets/runtime.env -p shipping-lab9 -f compose.lab8.yaml -f compose.lab9.yaml up -d --build --wait
+docker exec shipping-lab9-rabbitmq-1 rabbitmq-diagnostics -q ping
+.\.venv\Scripts\python scripts/run_lab9_checks.py
 ```
 
-Sous Linux/macOS : `python3.12 -m venv .venv`, puis `.venv/bin/pip install -r requirements.txt` et `.venv/bin/python -m uvicorn main:app --host 0.0.0.0 --port 8086`. La base `db/shipping.db` est créée et initialisée au premier démarrage à partir des scripts SQL ; elle contient des données de démonstration.
+Le générateur refuse d'écraser un dossier de clés non vide. Conserver le même runtime.env pour redémarrer les volumes PostgreSQL existants ; ne pas régénérer le mot de passe sans mettre à jour les bases.
+Ports locaux : Shipping 38086, Auth 38081, Gateway 38080. Le script enregistre Shipping dans le registre Gateway avec authentification, crée des comptes de test et prépare uniquement des commandes PAID dans la base Orders isolée.
+Auth, Orders, Gateway, TLS, PostgreSQL, RabbitMQ et Kafka sont réels ; aucun paiement ni checkout collectif complet n'est prétendu validé.
+Les tokens de suivi restent dans secrets/test-session.json ignoré. `docker compose down` préserve les volumes ; ne pas utiliser down -v pour les conserver.
 
-Tests unitaires (les dépendances externes sont simulées) :
+## Tests unitaires et migration
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install pytest
-.\.venv\Scripts\python.exe -m pytest -q tests
+.\.venv\Scripts\python -m pytest -q tests
 ```
 
-Pour les tests RabbitMQ réels sur un broker dédié, voir [H3.md](H3.md).
+Les anciens tests HTTP métier injectent explicitement une identité ADMIN uniquement via pytest, tandis que les nouveaux tests de sécurité utilisent de vrais JWT signés. Les mocks des dépendances dans les anciens tests sont maintenus et identifiés.
+Migration SQLite historique : fournir DATABASE_URL puis `python migrate_sqlite.py chemin/vers/copie.db`. La source est lue sans modification ; un second passage identique est idempotent et les conflits annulent la transaction. Le mode SQLite sans DATABASE_URL est conservé pour la compatibilité, mais n'est pas adapté aux réplicas partagés ni à la compensation PostgreSQL.
 
-## Docker
+## Kubernetes, HPA et NGINX
+
+Pour un cluster existant, préparer les dépendances externes et les Secrets : shipping-database (database-url), shipping-auth (public.pem), shipping-orders-client (ca.crt/tls.crt/tls.key) et shipping-brokers (rabbitmq-url). Adapter les DNS et ports à l'infrastructure réelle.
 
 ```bash
-docker build -t shipping-service:local .
-docker run --rm -p 8086:8086 --name shipping shipping-service:local
-docker pull imaneibnchakroune9/shipping-service:1.0
+kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml -f k8s/relay.yaml
+kubectl apply -f k8s/nginx-hpa.yaml -f k8s/hpa.yaml
+kubectl get hpa
+kubectl top pods
 ```
 
-`localhost` dans le conteneur désigne le conteneur lui-même : fournir `-e ORDERS_URL=...`, `-e RABBITMQ_URL=...` et `-e KAFKA_BOOTSTRAP_SERVERS=...` avec des adresses accessibles depuis le réseau Docker. La base du conteneur est éphémère sans volume ; pour la conserver, monter un volume nommé sur `/app/db` lors du premier lancement (`-v shipping-data:/app/db`), en préservant les scripts SQL présents dans l'image.
+HPA : min 1, max 6, CPU cible 70 %, request 200m, limite 500m, mémoire 128Mi/256Mi. Probes startup/liveness/readiness et délai preStop sont définis.
+Le chemin NGINX LAB 9 utilise le Service Kubernetes et des connexions amont renouvelées. L'ancien script LAB 7 à trois IP et poids 6:4:3 reste conservé ; ne pas l'utiliser pour les expériences HPA.
 
-## Kubernetes et NGINX
+Reproduction du cluster kind isolé (installer kind dans .tools/kind.exe selon les instructions officielles) :
 
-Prérequis : cluster et `kubectl` configurés, image accessible, services Orders, RabbitMQ et Kafka déployés ou variables de `k8s/deployment.yaml` adaptées. Le manifeste utilise leurs noms DNS `orders`, `rabbitmq` et `kafka` dans le namespace courant ; fournir les identifiants nécessaires via un Secret si besoin.
-
-```bash
-kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
-kubectl rollout status deployment/shipping-service --timeout=120s
-python k8s/configure_nginx.py
-kubectl exec deployment/shipping-nginx -- nginx -t
-kubectl port-forward svc/shipping-nginx 18080:80
+```powershell
+.tools/kind.exe create cluster --name shipping-lab9 --kubeconfig .tools/kubeconfig
+.\.venv\Scripts\python scripts/dev_certs.py secrets/metrics
+.\scripts\setup_metrics.ps1 -Python .\.venv\Scripts\python.exe
+.tools/kind.exe load docker-image imaneibnchakroune9/shipping-service:3.0 --name shipping-lab9
+.\.venv\Scripts\python scripts/deploy_lab9_cluster.py
+.\.venv\Scripts\python scripts/run_hpa_experiment.py normal --rps 6 --warmup 75 --observe 240 --cooldown 120
+.\.venv\Scripts\python scripts/run_hpa_experiment.py flash --rps 27 --warmup 75 --observe 240 --cooldown 150
 ```
 
-Le script attend exactement trois Pods Shipping prêts, attribue les poids NGINX 6:4:3, crée la ConfigMap et déploie NGINX. Il faut le relancer après un remplacement de Pod pour actualiser ses adresses. Le NodePort est 30086 ; le port-forward expose `/health` sur http://localhost:18080/health.
+Adapter les débits au matériel après calibration. Chaque scénario initialise trois Pods avant activation du HPA, puis seuls les contrôleurs décident du nombre. Les scripts bornent la durée et ne font que des lectures de test ; les preuves incluent aussi les échecs observés.
+Le script cluster connecte le nœud kind au réseau Docker de test et crée des EndpointSlices vers les dépendances isolées. Les IP doivent être réactualisées en relançant le script si ces conteneurs sont remplacés. Metrics Server approuve le certificat spécifique de ce kubelet de test ; une production doit utiliser une PKI gérée et des certificats renouvelables.
 
-Les manifestes finaux utilisent l'image 2.0 et le Secret `shipping-database`, clé `database-url`, pour partager PostgreSQL entre les trois réplicas. Déployer PostgreSQL avec stockage persistant et créer ce Secret hors Git. Appliquer aussi `kubectl apply -f k8s/relay.yaml` pour publier l'outbox Kafka. Adapter RabbitMQ avec des identifiants fournis par Secret. Le mode SQLite historique ne convient pas aux réplicas partagés.
+## Image et livrable
 
-Les documents [LAB 6](docs/lab6-shipping-answers.md) et [LAB 7](docs/lab7-shipping-answers.md) conservent le contexte historique du monorepo ; leurs anciennes commandes doivent être remplacées par celles de ce README.
+```powershell
+docker build --platform linux/amd64 --build-arg VCS_REF=<commit-main> -t imaneibnchakroune9/shipping-service:3.0 .
+docker push imaneibnchakroune9/shipping-service:3.0
+docker pull imaneibnchakroune9/shipping-service:3.0
+```
+
+Le label OCI org.opencontainers.image.revision relie l'image au commit. Les COPY explicites excluent tests, rapports, secrets, autres services et Read Model.
+`scripts/build_lab9_deliverables.py` prépare le PDF et ZIP depuis les sources suivies Git et les preuves publiques, sans secrets, pour le dossier de soumission choisi. Aucun dépôt Classroom n'est automatique.
+
+Limites : pas de Saga collective complète, TLS/ACL de production pour PostgreSQL et brokers restant à déployer, rotation JWT sans JWKS, cluster de test mono-nœud. Q12 OAuth est non applicable à Shipping ; Q11 couvre les trois scénarios théoriques.
