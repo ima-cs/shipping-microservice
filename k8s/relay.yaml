@@ -12,7 +12,7 @@ spec:
     spec:
       containers:
         - name: relay
-          image: imaneibnchakroune9/shipping-service:2.0
+          image: imaneibnchakroune9/shipping-service:3.0
           command: [python, outbox_worker.py]
           env:
             - name: DATABASE_URL

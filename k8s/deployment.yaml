@@ -25,10 +25,17 @@ spec:
                   name: shipping-database
                   key: database-url
             - name: ORDERS_URL
-              value: http://orders:8084
+              value: https://orders:8444
+            - name: ORDERS_TLS_DIR
+              value: /run/orders-client
+            - name: JWT_PUBLIC_KEY_FILE
+              value: /run/jwt/public.pem
             # Pika defaults match the lab broker. No credentials in Git.
             - name: RABBITMQ_URL
-              value: amqp://rabbitmq:5672/%2F
+              valueFrom:
+                secretKeyRef:
+                  name: shipping-brokers
+                  key: rabbitmq-url
             - name: KAFKA_BOOTSTRAP_SERVERS
               value: kafka:9092
             - name: KAFKA_TOPIC
@@ -53,3 +60,17 @@ spec:
             preStop:
               exec:
                 command: [python, -c, "import time; time.sleep(5)"]
+          volumeMounts:
+            - name: jwt
+              mountPath: /run/jwt
+              readOnly: true
+            - name: orders-client
+              mountPath: /run/orders-client
+              readOnly: true
+      volumes:
+        - name: jwt
+          secret:
+            secretName: shipping-auth
+        - name: orders-client
+          secret:
+            secretName: shipping-orders-client

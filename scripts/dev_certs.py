@@ -29,7 +29,7 @@ def generate(destination):
                  .add_extension(x509.KeyUsage(True, False, False, False, False, True, True, False, False), critical=True)
                  .sign(authority_key, hashes.SHA256()))
     write_key(destination / "ca.key", authority_key)
-    for service in ("orders", "shipping", "catalog", "localhost"):
+    for service in ("orders", "shipping", "catalog", "localhost", "metrics-server.kube-system.svc"):
         folder = destination / service
         folder.mkdir()
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)

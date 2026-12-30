@@ -1,0 +1,33 @@
+PASS real collective Auth register/login: RS256 CUSTOMER and ADMIN JWTs (not recorded)
+SETUP dedicated PAID test order seeded in isolated real Orders PostgreSQL; no payment simulated as real
+PASS JWT direct missing -> 401
+PASS JWT direct malformed -> 401
+PASS JWT direct expired -> 401
+PASS JWT direct wrong-issuer -> 401
+PASS JWT direct wrong-audience -> 401
+PASS JWT direct wrong-signature -> 401
+PASS JWT direct CUSTOMER global list -> 403
+PASS JWT direct real Auth ADMIN -> 200
+PASS JWT gateway missing -> 401
+PASS JWT gateway malformed -> 401
+PASS JWT gateway expired -> 401
+PASS JWT gateway wrong-issuer -> 401
+PASS JWT gateway wrong-audience -> 401
+PASS JWT gateway wrong-signature -> 401
+PASS JWT gateway CUSTOMER global list -> 403
+PASS JWT gateway real Auth ADMIN -> 200
+PASS authenticated concurrent creation through real Shipping -> real Orders mTLS; one shipment (201/200)
+PASS ownership direct: owner 200, other customer 403
+PASS ownership gateway: owner 200, other customer 403
+PASS status progression PREPARING -> SHIPPED -> IN_TRANSIT -> DELIVERED with Orders mTLS synchronization
+PASS mTLS trusted shipping certificate -> real Orders 200
+PASS mTLS rejects no client certificate
+PASS mTLS rejects untrusted client CA
+PASS mTLS rejects wrong server identity
+PASS mTLS trusted but unauthorized catalog identity -> 403
+PASS shipping certificate cannot change Orders status to PAID
+PASS real RabbitMQ ShipmentRequested duplicate -> one persisted PostgreSQL shipment, Orders mTLS
+PASS real RabbitMQ local Saga compensation and PostgreSQL inbox deduplication
+PASS real Kafka consumption: created, cancelled, status changed from PostgreSQL outbox
+PASS PostgreSQL persistence after Shipping restart; real Orders ownership verification remains functional
+Tokens and test credentials retained only under ignored secrets/ for follow-up checks
